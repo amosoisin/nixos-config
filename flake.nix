@@ -18,6 +18,12 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Claude Code（community flake。main を直接追従し、版は flake.lock で固定）
+    claude-code = {
+      url = "github:sadjow/claude-code-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # yaziプラグイン（公式リポジトリ）
     yazi-plugins = {
       url = "github:yazi-rs/plugins";
@@ -31,7 +37,7 @@
     };
   };
 
-  outputs = { self, nixpkgs, nixos-wsl, home-manager, nixvim, agenix, ... }@inputs: {
+  outputs = { self, nixpkgs, nixos-wsl, home-manager, nixvim, agenix, claude-code, ... }@inputs: {
     nixosConfigurations = {
       nixos = nixpkgs.lib.nixosSystem {
         system = "x86_64-linux";
@@ -39,6 +45,10 @@
           ./configuration.nix
           ./network.nix
           ./mount.nix
+
+          # Claude Code: pkgs.claude-code を community flake 版に差し替え
+          # （useGlobalPkgs = true のため home-manager 側にも効く）
+          { nixpkgs.overlays = [ claude-code.overlays.default ]; }
 
           agenix.nixosModules.default
           {
