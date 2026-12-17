@@ -37,12 +37,10 @@
     fd
     eza
     bat
-    zoxide
 
     # ===== Go製ツール =====
     lazygit
     lazydocker
-    fzf
 
     # ===== CLI ユーティリティ =====
     curl
@@ -63,14 +61,12 @@
     delta
 
     # ===== その他 =====
-    tmux
     squashfsTools
     zip
     trash-cli
     openssl
     btop
     claude-code
-    direnv
 
     # ==== WSL関連 ====
     wsl-open
