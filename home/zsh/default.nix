@@ -77,6 +77,11 @@
         src = ./.;
         file = "wsl.zsh";
       }
+      {
+        name = "claude";
+        src = ./.;
+        file = "claude.zsh";
+      }
     ];
   };
 }
