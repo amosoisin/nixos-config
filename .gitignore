@@ -1,0 +1,5 @@
+# proxy 等のマシン固有の値はコミットしない（local/README.md 参照）
+proxy.env
+*.proxy.env
+local/*
+!local/README.md

@@ -68,6 +68,11 @@
         file = "share/zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh";
       }
       {
+        name = "proxy";
+        src = ./.;
+        file = "proxy.zsh";
+      }
+      {
         name = "yazi";
         src = ./.;
         file = "yazi.zsh";
