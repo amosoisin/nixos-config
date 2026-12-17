@@ -15,10 +15,6 @@
         quotepath = false;
       };
 
-      crendential = {
-        helper =  "store";
-      };
-
       interactive = {
         diffFilter = "delta --color-only";
       };
@@ -42,8 +38,11 @@
         postBuffer = 157286400;
       };
 
+      # 所有者チェック（CVE-2022-24765 対策）を外すのは Windows 側ドライブだけに限定する。
+      # /mnt/c 配下（drvfs）のリポジトリで "dubious ownership" と判定される場合に備えたもの。
+      # 末尾 /* は配下すべてに一致（git 2.46 以降）。他のドライブを使うならここに追加する。
       safe = {
-        directory = "*";
+        directory = [ "/mnt/c/*" ];
       };
 
       diff = {
