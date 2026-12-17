@@ -8,6 +8,7 @@
     (import ./yazi { inherit config pkgs lib inputs; })
     ./starship
     ./nixvim
+    ./claude-status
   ];
 
   home.packages = with pkgs; [
