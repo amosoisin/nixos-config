@@ -3,3 +3,13 @@ proxy.env
 *.proxy.env
 local/*
 !local/README.md
+
+# Claude Code のマシン固有設定（個人の許可ルール等。共有するなら .claude/settings.json に書く）
+.claude/settings.local.json
+
+# nix build の生成物
+result
+result-*
+
+# direnv のキャッシュ
+.direnv/
