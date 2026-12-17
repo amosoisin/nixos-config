@@ -135,6 +135,9 @@
         command = "setfiletype html",
       })
 
+      -- 各ウィンドウ右上にファイル名を浮かせて表示（nixvim に plugins.incline が無いため extraPlugins で導入）
+      require("incline").setup()
+
       require("tabset").setup({
         defaults = {
           tabwidth = 2,
@@ -220,7 +223,7 @@
           bashls = { enable = true; };
           autotools_ls = { enable = true; };
           docker_language_server = { enable = true; };
-          luals = { enable = true; };
+          lua_ls = { enable = true; };
           pyright = { enable = true; };
           rust_analyzer = {
             enable = true;
@@ -342,8 +345,6 @@
         };
       };
 
-      incline = { enable = true; };
-
       marks = { enable = true; };
       # eyeliner = { enable = true; };
 
@@ -361,6 +362,9 @@
     };
 
     extraPlugins = [
+      # incline.nvim（setup は extraConfigLua で呼ぶ）
+      pkgs.vimPlugins.incline-nvim
+
       (pkgs.vimUtils.buildVimPlugin {
         name = "in-and-out";
         src = pkgs.fetchFromGitHub {
