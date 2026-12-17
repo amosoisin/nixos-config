@@ -15,7 +15,7 @@
     # NixVim
     nixvim = {
       url = "github:nix-community/nixvim/nixos-26.05";
-      inputs.nixvim.inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     # yaziプラグイン（公式リポジトリ）
