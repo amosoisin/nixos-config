@@ -182,8 +182,7 @@
         "nixos-wsl": "nixos-wsl",
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
-        "yamb-yazi": "yamb-yazi",
-        "yazi-plugins": "yazi-plugins"
+        "yamb-yazi": "yamb-yazi"
       }
     },
     "systems": {
@@ -229,22 +228,6 @@
       "original": {
         "owner": "h-hg",
         "repo": "yamb.yazi",
-        "type": "github"
-      }
-    },
-    "yazi-plugins": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1797400590,
-        "narHash": "sha256-fn2QNleFEGxQVQTvFxX7ks6MQ9B5IFKP9/ULEfZK/hc=",
-        "owner": "yazi-rs",
-        "repo": "plugins",
-        "rev": "8fcb469cf3caba1d992a6e60567b8e36b5e7f31b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "yazi-rs",
-        "repo": "plugins",
         "type": "github"
       }
     }

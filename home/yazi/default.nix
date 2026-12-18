@@ -9,13 +9,15 @@
 
     # ===== プラグイン設定 =====
     plugins = {
-      # 公式プラグイン（yazi-rs/plugins）
+      # 公式プラグイン（yazi-rs/plugins）は nixpkgs の yaziPlugins を使う。
+      # nixpkgs 側で yazi 本体と対応するリビジョンに固定されているため、
+      # 本体とプラグインの要求バージョン（main.lua の @since）がずれない。
       # ボーダー表示
-      full-border = "${inputs.yazi-plugins}/full-border.yazi";
+      full-border = pkgs.yaziPlugins.full-border;
       # smart-enter (ファイルならopen、ディレクトリなら移動する)
-      smart-enter = "${inputs.yazi-plugins}/smart-enter.yazi";
+      smart-enter = pkgs.yaziPlugins.smart-enter;
 
-      # サードパーティプラグイン
+      # サードパーティプラグイン（nixpkgs に無いため flake input から取得）
       # ブックマークプラグイン
       yamb = "${inputs.yamb-yazi}";
     };

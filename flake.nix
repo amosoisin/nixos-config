@@ -24,13 +24,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # yaziプラグイン（公式リポジトリ）
-    yazi-plugins = {
-      url = "github:yazi-rs/plugins";
-      flake = false;
-    };
-
-    # yaziプラグイン（サードパーティ）
+    # yaziプラグイン（サードパーティ。公式プラグインは nixpkgs の yaziPlugins を使う）
     yamb-yazi = {
       url = "github:h-hg/yamb.yazi";
       flake = false;
