@@ -4,8 +4,9 @@
   # ===== yazi設定 =====
   programs.yazi = {
     enable = true;
-    enableZshIntegration = true;
-    shellWrapperName = "y";
+    # シェル連携（ラッパー関数 y）は使わない。終了時の cd は home/zsh/yazi.zsh の
+    # yazi-launch（Ctrl-e のウィジェットにも対応）で行い、zsh の alias y/yazi もそれを指す。
+    enableZshIntegration = false;
 
     # ===== プラグイン設定 =====
     plugins = {
@@ -178,27 +179,11 @@
           desc = "Open current Directory as Explorer";
         }
 
-        # テキストコピー系
-        {
-          on = [ "c" "c" ];
-          run = "shell \"get_wsl_path \\\"$@\\\" | win32yank.exe -i\"";
-          desc = "Copy file path";
-        }
-        {
-          on = [ "c" "d" ];
-          run = "shell \"get_wsl_dir \\\"$@\\\" | win32yank.exe -i\"";
-          desc = "Copy the directory path";
-        }
-        {
-          on = [ "c" "f" ];
-          run = "shell \"get_wsl_fname \\\"$@\\\" | win32yank.exe -i\"";
-          desc = "Copy the filename";
-        }
-        {
-          on = [ "c" "n" ];
-          run = "shell \"get_wsl_fname_wo_ext \\\"$@\\\" | win32yank.exe -i\"";
-          desc = "Copy the filename without extension";
-        }
+        # テキストコピー系（c c / c d / c f / c n）は yazi の既定キーマップ
+        # （copy path / dirname / filename / name_without_ext）をそのまま使う。
+        # yazi の copy は OSC 52 でも端末にクリップボードを送るため、端末（Alacritty 等）が OSC 52 の
+        # 書き込みに対応していれば tmux（set-clipboard on）経由で Windows 側のクリップボードに入る。
+        # コピーされるのは Linux 側のパス（/mnt/c/... は C:\... に変換されない）。
       ];
     };
   };
