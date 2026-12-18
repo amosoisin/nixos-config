@@ -79,7 +79,7 @@ proxy のホスト名やネットワークドライブの構成などは、リ�
 | ファイル | 内容 |
 | --- | --- |
 | `proxy.zsh` | `/etc/nixos-local/proxy.env` があれば読み込んで export |
-| `claude.zsh` | `ctask` 関数（後述） |
+| `claude.zsh` | `ctask` / `tab` 関数（後述） |
 | `wsl.zsh` | `/mnt/*` 配下では `git`・`lazygit` を Windows 側の `.exe` で実行するラッパー |
 | `yazi.zsh` | `yazi-launch`（終了時のディレクトリに cd。`Ctrl-e` と エイリアス `y`/`yazi`） |
 | `p10k.zsh` | どこからも読み込んでいない（プロンプトは starship） |
@@ -140,6 +140,8 @@ ctask auth-refactor                      # Window「auth-refactor」で claude -
 ctask auth-refactor -w auth-refactor     # 同一リポジトリで並列作業するとき（git worktree）
 ```
 
+Claude を使わない作業には、同じ規則で Window を作るだけの `tab <スラッグ>` を使う（素のシェルが開くだけ）。
+
 ---
 
 ## 使い方
@@ -184,7 +186,7 @@ proxy を知らないままダウンロードしようとするため。`sudo -E
   - `prefix + T`（`C-b T`）：sesh のポップアップ（tmux・sesh 設定・zoxide の候補から選ぶ）
   - tmux 外ではエイリアス `s`
   - `~/projects/*` に新しくセッションを作ると、そのセッションで `claude` が自動起動する（それ以外のディレクトリでは起動しない）
-- **Claude Code のタスクを増やす**：`ctask <スラッグ>`（上述）
+- **Claude Code のタスクを増やす**：`ctask <スラッグ>`（上述）。Claude を使わない作業用の Window は `tab <スラッグ>`
 - **状態を見る**：
   - ステータスバー右：セッションごとに `●承認待ち`（黄）／`●エラー`（赤）／`●完了`／`●作業中`（緑）。Claude が動いていなければ `-`
   - `prefix + s`（choose-tree）：セッション・Window・pane の各行に状態ラベルが付く。どの pane が承認待ちかを探すのに使う
