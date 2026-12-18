@@ -108,16 +108,19 @@ nix-daemon も `EnvironmentFile` の先頭 `-` により無視する。
 # ネットワークドライブのマウント
 
 Windows 側でネットワークドライブとして割り当てたドライブ文字（`Z:` など）を、
-WSL 起動時に drvfs で `/mnt/<小文字>`（`Z:` → `/mnt/z`）にマウントする。
+WSL 起動時に drvfs でマウントする。複数ドライブに対応し、マウント先はドライブごとに指定できる
+（指定しなければ `/mnt/<小文字>`。`Z:` → `/mnt/z`）。
 認証は Windows 側の資格情報に任せ、WSL 側にはパスワード等を一切持たない。
 
 仕組みは `mount.nix` の systemd サービス `drvfs-network-mount`（oneshot）：
 
 - `/etc/nixos-local/mount.env` があるときだけ動く（`ConditionPathExists`）
-- 書かれたドライブ文字ごとに、未マウントなら `mount.drvfs '<文字>:' /mnt/<文字> -o <オプション>` を実行する
-  （`mount -t drvfs` と同じ処理。実体は WSL の `/init`）
+- 指定されたドライブごとに、マウント先ディレクトリが無ければ作り、未マウントなら
+  `mount.drvfs '<文字>:' <マウント先> -o <オプション>` を実行する
+  （`mount -t drvfs` と同じ処理。実体は WSL の `/init`）。マウント済みならスキップする
 - Windows 側の割り当てが WSL 起動直後に間に合わない場合に備え、3 秒おきに最大 10 回（約 30 秒）リトライする
-- 失敗したドライブがあるとサービスは failed になり、理由は journal に残る
+- 不正な指定はそのエントリだけエラーとして journal に出し、残りのドライブの処理は続ける
+- 失敗したドライブ・不正な指定が1つでもあるとサービスは failed になり、理由は journal に残る
 
 ## 値ファイルの置き場所と形式
 
@@ -126,22 +129,54 @@ WSL 起動時に drvfs で `/mnt/<小文字>`（`Z:` → `/mnt/z`）にマウン
   ユーザーが書き換えられないことが重要）
 - 形式：systemd の `EnvironmentFile` と同じ `KEY=VALUE`（1行1変数、`export`・クォート・行末コメントは書かない）
 
-| キー | 必須 | 内容 |
-| --- | --- | --- |
-| `DRVFS_DRIVES` | ○ | マウントするドライブ文字。1 文字の英字を空白かカンマ区切りで並べる（大文字小文字は問わない）。マウント先は `/mnt/<小文字>` 固定 |
-| `DRVFS_OPTIONS` | – | マウントオプションを丸ごと上書きする。通常は書かない |
+| キー | 内容 |
+| --- | --- |
+| `DRVFS_MOUNTS` | **マウント先を指定する形式**。`<文字>=<絶対パス>` をカンマ区切りで並べる |
+| `DRVFS_DRIVES` | **マウント先を規則に任せる形式**。ドライブ文字を空白かカンマ区切りで並べ、マウント先は `/mnt/<小文字>` |
+| `DRVFS_OPTIONS` | 任意。マウントオプションを丸ごと上書きする。通常は書かない |
+
+`DRVFS_MOUNTS` と `DRVFS_DRIVES` は少なくともどちらか一方を書く（両方書いてもよい）。
+
+マウント先を指定する（推奨）：
 
 ```
-DRVFS_DRIVES=Z
+DRVFS_MOUNTS=Z=/mnt/z,Y=/mnt/share
 ```
 
-複数のとき：
+規則どおり `/mnt/<小文字>` でよいなら（従来形式。`Y` → `/mnt/y`、`Z` → `/mnt/z`）：
 
 ```
 DRVFS_DRIVES=Y,Z
 ```
 
-（上記は形式の例示。実際のドライブ文字は会社の割り当てに合わせる）
+併用の例（`Z:` は `/mnt/share` に、`Y:` は規則どおり `/mnt/y` に）：
+
+```
+DRVFS_MOUNTS=Z=/mnt/share
+DRVFS_DRIVES=Y
+```
+
+（上記は形式の例示。実際のドライブ文字・パスは会社の割り当てに合わせる）
+
+### 書式のルール
+
+- ドライブ文字は 1 文字の英字（大文字小文字は問わない）
+- `DRVFS_MOUNTS` の区切りはカンマ。各エントリ・`=` の前後の空白は無視する
+- マウント先は絶対パス（`/` で始まる）。末尾の `/` は取り除く。
+  次のものは不可：`/` そのもの、`.` や `..` を含むパス、空白やカンマを含むパス
+- マウント先のディレクトリが無ければ作る。既存のファイル（ディレクトリ以外）を指していたらエラー
+- 同じ文字を `DRVFS_MOUNTS` に2回書いたら、最初の指定を使い、2回目はエラーとして報告する
+
+### 両方に同じ文字を書いた場合の優先順位
+
+**`DRVFS_MOUNTS` が優先**。同じ文字が `DRVFS_DRIVES` にもあれば、`DRVFS_DRIVES` 側は無視する
+（journal に「DRVFS_MOUNTS の指定を優先する」と出る）。文字が重ならなければ、両方のドライブがマウントされる。
+
+### 不正な指定の扱い
+
+不正なエントリ（`AB=/x` のように文字が1文字でない、`Z=relative/path` のように絶対パスでない、
+`=` が無いなど）は、そのエントリだけをエラーとして journal に出し、**他の正しいエントリの処理は続ける**。
+不正なエントリが1つでもあれば、最後にサービスは failed になる（`systemctl status` で気づけるように）。
 
 `DRVFS_OPTIONS` を書かない場合の既定値は `uid=<nixos の uid>,gid=<nixos の gid>,umask=022,fmask=011`。
 これは `configuration.nix` の `wsl.wslConf.automount.options`（C: などの自動マウントのオプション）から
@@ -156,17 +191,19 @@ DRVFS_DRIVES=Y,Z
    ```sh
    sudo install -d -m 0755 -o root -g root /etc/nixos-local
    sudo install -m 0644 -o root -g root /dev/null /etc/nixos-local/mount.env
-   sudoedit /etc/nixos-local/mount.env   # DRVFS_DRIVES=Z のように書く
+   sudoedit /etc/nixos-local/mount.env   # DRVFS_MOUNTS=Z=/mnt/z のように書く
    ```
 3. rebuild 済みでなければ rebuild する（proxy の節の「rebuild の方法」のとおり）
 4. その場でマウントする（次回以降は WSL 起動時に自動で行われる）
    ```sh
    sudo systemctl start drvfs-network-mount
-   ls /mnt/z
+   ls /mnt/z   # 指定したマウント先
    ```
 
-値を変えたときも `sudo systemctl start drvfs-network-mount` で再実行すればよい（マウント済みのドライブはスキップする）。
-ドライブを外すときは `sudo umount /mnt/z` し、`mount.env` から文字を消す。
+ドライブを足したときは `sudo systemctl start drvfs-network-mount` で再実行すればよい（マウント済みのドライブはスキップする）。
+**すでにマウント済みのドライブのマウント先を変えたときは**、旧マウント先を `sudo umount <旧マウント先>` してから再実行する
+（旧マウント先は自動では外さない）。
+ドライブを外すときは `sudo umount <マウント先>` し、`mount.env` からそのエントリを消す。
 
 ## 自宅PC
 
@@ -177,8 +214,11 @@ DRVFS_DRIVES=Y,Z
 
 1. **journal を見る**：`journalctl -b -u drvfs-network-mount`
    - 各リトライの失敗理由（`mount.drvfs` のエラー出力）と、最終的に失敗したドライブ文字が出る
-   - `DRVFS_DRIVES が空` → `mount.env` の書き方を確認
+   - `DRVFS_MOUNTS / DRVFS_DRIVES が空` → `mount.env` にどちらも書かれていない
+   - `有効なマウント指定が無い` → 書かれているが全エントリが不正
    - `ドライブ文字が不正` → 1 文字の英字以外が書かれている
+   - `マウント先が絶対パスでない`／`マウント先が不正` → 上の「書式のルール」を確認
+   - `ディレクトリではない` → マウント先が既存のファイルを指している
 2. **Windows 側の割り当て状態を確認する**（PowerShell または cmd で）
    - `net use` で、そのドライブ文字が `OK` になっているか（`Unavailable`／`Disconnected` だと WSL からは見えない）。
      エクスプローラーでドライブを一度開くと再接続されることが多い
