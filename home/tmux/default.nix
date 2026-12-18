@@ -18,6 +18,25 @@ let
     + "#{session_windows} windows#{?session_attached, (attached),}#{W:#{P:${claudeState}}}"
     + "}}";
 
+  # ペイン上部のタイトル帯（pane-border-format）。描画のたびに展開される。
+  #   アクティブ  : mauve 地に crust 文字のペイン番号 + mauve 文字のタイトル
+  #   非アクティブ: surface0 地に overlay1 文字のペイン番号 + overlay1 文字のタイトル
+  #   末尾に @claude_state（hooks が書く状態）があれば、ステータスバーと同じ色分けで表示
+  # #{?a,b,c} の中ではカンマが区切りになるため、#[...] のスタイルは空白区切りで書く。
+  # 色は catppuccin のテーマ変数（@thm_*）を参照する（プラグインが読み込み時に定義する）。
+  claudeStateColor =
+    "#{?#{m:*承認待ち*,#{@claude_state}},#{@thm_yellow},"
+    + "#{?#{m:*エラー*,#{@claude_state}},#{@thm_red},"
+    + "#{?#{m:*作業中*,#{@claude_state}},#{@thm_green},#{@thm_fg}}}}";
+  paneBorderFormat =
+    "#{?pane_active,"
+    + "#[fg=#{@thm_crust} bg=#{@thm_mauve} bold] #{pane_index} #[fg=#{@thm_mauve} bg=default nobold] #{pane_title} "
+    + ","
+    + "#[fg=#{@thm_overlay_1} bg=#{@thm_surface_0}] #{pane_index} #[fg=#{@thm_overlay_1} bg=default] #{pane_title} "
+    + "}"
+    + "#{?#{@claude_state},#[fg=${claudeStateColor}]#{@claude_state} ,}"
+    + "#[default]";
+
   # catppuccin カスタムモジュール agents（@catppuccin_status_agents を定義）。
   # tmux は設定ファイル全体をパースしてから実行するため、%hidden MODULE_NAME を
   # tmux.conf 本体に書くと catppuccin 読み込み時の MODULE_NAME に上書きされる。
@@ -62,6 +81,11 @@ in
           # Claude Code が端末タイトル（#T）を書き換えるため、Window 名（スラッグ）を表示する
           set -g @catppuccin_window_text " #W"
           set -g @catppuccin_window_current_text " #W"
+          # ペイン枠線の色（catppuccin が読み込み時にこの値で pane-(active-)border-style を設定する）
+          #   非アクティブ: surface1（淡い）
+          #   アクティブ  : mauve。コピーモード中は yellow、synchronize-panes 中は red（全ペインに入力が飛ぶ警告）
+          set -g @catppuccin_pane_border_style "fg=#{@thm_surface_1}"
+          set -g @catppuccin_pane_active_border_style "##{?pane_in_mode,fg=#{@thm_yellow},##{?pane_synchronized,fg=#{@thm_red},fg=#{@thm_mauve}}}"
         '';
       }
       resurrect
@@ -103,6 +127,14 @@ in
 
       # ===== セッション一覧（choose-tree）に Claude Code の状態を表示 =====
       bind s choose-tree -Zs -F '${chooseTreeFormat}'
+
+      # ===== ペインの枠線・タイトル帯 =====
+      # 色は catppuccin のプラグイン設定（@catppuccin_pane_*）側で指定している。
+      # 各ペインの上に帯を出す（その分ペインは 1 行狭くなる）
+      set -wg pane-border-status top
+      set -wg pane-border-format '${paneBorderFormat}'
+      # 枠線を太線にする（tmux 3.2 以降）
+      set -wg pane-border-lines heavy
 
       # ===== シンクロペイン =====
       # トグル
