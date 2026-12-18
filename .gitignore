@@ -1,7 +1,9 @@
-# proxy 等のマシン固有の値はコミットしない（local/README.md 参照）
-# 実ファイルはリポジトリ外の /etc/nixos-local/proxy.env に置く。以下は誤ってコピーした場合の保険
+# proxy・ネットワークドライブ等のマシン固有の値はコミットしない（local/README.md 参照）
+# 実ファイルはリポジトリ外の /etc/nixos-local/{proxy,mount}.env に置く。以下は誤ってコピーした場合の保険
 proxy.env
 *.proxy.env
+mount.env
+*.mount.env
 local/*
 !local/README.md
 
