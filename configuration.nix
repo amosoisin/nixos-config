@@ -20,7 +20,12 @@
     };
 
     interop = {
-      register = true;
+      # Windows の .exe 実行用の binfmt 登録（WSLInterop）は WSL 側（WSL2 では VM 起動時の mini_init）が行う。
+      # true にすると NixOS からも同じ登録をしようとして boot.binfmt.registrations が生え、
+      # systemd-binfmt が組み込まれる。WSL が保護している binfmt_misc への書き込みに失敗して
+      # ユニットが failed になるため、NixOS-WSL の既定どおり false（既存の登録を使う）にする。
+      # boot.binfmt.emulatedSystems 等を足す場合は true が必要（NixOS-WSL が warning で知らせる）。
+      register = false;
       includePath = true;
     };
   };
