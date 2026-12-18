@@ -103,7 +103,7 @@ Claude Code hooks ──> claude-status-hook ──┬─> ~/.cache/claude-statu
 
   | 状態 | 主なきっかけ（hook イベント） | 表示 |
   | --- | --- | --- |
-  | 作業中 | `UserPromptSubmit` / `PreToolUse` / `PostToolUse` | `●作業中`（サブエージェント稼働中は `(サブN)`） |
+  | 作業中 | `UserPromptSubmit` / `PreToolUse` / `PostToolUse` / `PermissionDenied`（許可を拒否したとき） | `●作業中`（サブエージェント稼働中は `(サブN)`。`Stop` / `StopFailure` / `Interrupt` で 0 に戻る） |
   | 承認待ち | `PermissionRequest`、`Notification`（permission_prompt 等） | `●承認待ち` |
   | 完了 | `Stop` | `●完了` |
   | エラー | `StopFailure` | `●エラー` |
