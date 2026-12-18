@@ -12,7 +12,8 @@
       palette = "catppuccin_macchiato";
 
       os = {
-        disabled = false;
+        # プロンプト表示が遅くなるため無効化。format の $os は無効なモジュールとして空になるので残している
+        disabled = true;
         style = "bg:red fg:crust";
         symbols = {
 #          Alpaquita = " ";
