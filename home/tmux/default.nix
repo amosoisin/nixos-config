@@ -19,8 +19,8 @@ let
     + "}}";
 
   # ペイン上部のタイトル帯（pane-border-format）。描画のたびに展開される。
-  #   アクティブ  : mauve 地に crust 文字のペイン番号 + mauve 文字のタイトル
-  #   非アクティブ: surface0 地に overlay1 文字のペイン番号 + overlay1 文字のタイトル
+  #   アクティブ  : mauve 地に crust 文字のペイン番号 + mauve 文字のラベル
+  #   非アクティブ: surface0 地に overlay1 文字のペイン番号 + overlay1 文字のラベル
   #   末尾に @claude_state（hooks が書く状態）があれば、ステータスバーと同じ色分けで表示
   # #{?a,b,c} の中ではカンマが区切りになるため、#[...] のスタイルは空白区切りで書く。
   # 色は catppuccin のテーマ変数（@thm_*）を参照する（プラグインが読み込み時に定義する）。
@@ -28,11 +28,16 @@ let
     "#{?#{m:*承認待ち*,#{@claude_state}},#{@thm_yellow},"
     + "#{?#{m:*エラー*,#{@claude_state}},#{@thm_red},"
     + "#{?#{m:*作業中*,#{@claude_state}},#{@thm_green},#{@thm_fg}}}}";
+  # ラベル：ペインのタイトル（Claude Code 等が書き換えたもの）。タイトルが実質未設定
+  # （tmux 既定のホスト名か空）なら、実行中のコマンド名を出す
+  paneTitleUnset =
+    "#{||:#{==:#{pane_title},},#{||:#{==:#{pane_title},#{host}},#{==:#{pane_title},#{host_short}}}}";
+  paneLabel = "#{?${paneTitleUnset},#{pane_current_command},#{pane_title}}";
   paneBorderFormat =
     "#{?pane_active,"
-    + "#[fg=#{@thm_crust} bg=#{@thm_mauve} bold] #{pane_index} #[fg=#{@thm_mauve} bg=default nobold] #{pane_title} "
+    + "#[fg=#{@thm_crust} bg=#{@thm_mauve} bold] #{pane_index} #[fg=#{@thm_mauve} bg=default nobold] ${paneLabel} "
     + ","
-    + "#[fg=#{@thm_overlay_1} bg=#{@thm_surface_0}] #{pane_index} #[fg=#{@thm_overlay_1} bg=default] #{pane_title} "
+    + "#[fg=#{@thm_overlay_1} bg=#{@thm_surface_0}] #{pane_index} #[fg=#{@thm_overlay_1} bg=default] ${paneLabel} "
     + "}"
     + "#{?#{@claude_state},#[fg=${claudeStateColor}]#{@claude_state} ,}"
     + "#[default]";
@@ -86,6 +91,9 @@ in
           #   アクティブ  : mauve。コピーモード中は yellow、synchronize-panes 中は red（全ペインに入力が飛ぶ警告）
           set -g @catppuccin_pane_border_style "fg=#{@thm_surface_1}"
           set -g @catppuccin_pane_active_border_style "##{?pane_in_mode,fg=#{@thm_yellow},##{?pane_synchronized,fg=#{@thm_red},fg=#{@thm_mauve}}}"
+          # 標準モジュール date_time の書式（catppuccin 読み込み時にこの値でモジュールが作られる）。
+          # 既定は年月日+時分。短く月/日 時:分 にする（status-interval 5 秒ごとに更新）
+          set -g @catppuccin_date_time_text " %m/%d %H:%M"
         '';
       }
       resurrect
@@ -101,7 +109,8 @@ in
           set -g status-left ""
           set -g status-left-length 50
           set -g status-right-length 200
-          set -g status-right "#{E:@catppuccin_status_agents}#{E:@catppuccin_status_session}"
+          # Claude 状態（agents）・セッション名・日付時刻（date_time。Claude がいないときもバーが空にならないように）
+          set -g status-right "#{E:@catppuccin_status_agents}#{E:@catppuccin_status_session}#{E:@catppuccin_status_date_time}"
 
           # --- continuum ---
           set -g @continuum-save-interval "15"
