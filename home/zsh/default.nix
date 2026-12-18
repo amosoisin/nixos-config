@@ -52,21 +52,8 @@
         src = pkgs.zsh-forgit;
         file = "share/zsh/zsh-forgit/forgit.plugin.zsh";
       }
-      {
-        name = "zsh-completions";
-        src = pkgs.zsh-completions;
-        file = "share/zsh/zsh-completions/zsh-completions.plugin.zsh";
-      }
-      {
-        name = "zsh-autosuggestions";
-        src = pkgs.zsh-autosuggestions;
-        file = "share/zsh/zsh-autosuggestions/zsh-autosuggestions.plugin.zsh";
-      }
-      {
-        name = "zsh-syntax-highlighting";
-        src = pkgs.zsh-syntax-highlighting;
-        file = "share/zsh/zsh-syntax-highlighting/zsh-syntax-highlighting.plugin.zsh";
-      }
+      # zsh-autosuggestions / zsh-syntax-highlighting は上の autosuggestion.enable /
+      # syntaxHighlighting.enable で読み込む（plugins に書くと二重定義になる）
       {
         name = "proxy";
         src = ./.;
@@ -89,4 +76,9 @@
       }
     ];
   };
+
+  # zsh-completions は補完関数（share/zsh/site-functions/_*）だけのパッケージで .plugin.zsh を持たない。
+  # home.packages に入れると、ユーザープロファイルの share/zsh/site-functions 経由で
+  # home-manager の fpath（enableCompletion）に乗り、compinit で読み込まれる。
+  home.packages = [ pkgs.zsh-completions ];
 }
