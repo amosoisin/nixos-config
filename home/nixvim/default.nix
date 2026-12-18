@@ -1,8 +1,13 @@
-{ pkgs, ... }:
+{ pkgs, inputs, ... }:
 
 {
   programs.nixvim = {
     enable = true;
+
+    # flake.nix で nixvim の nixpkgs をこの flake の nixpkgs に follows させているため、
+    # nixpkgs.source の既定値（nixvim の flake input の nixpkgs）も同じものになる。
+    # それを明示して「既定値が follows の影響を受けている」warning を消す（follows 自体は維持）。
+    nixpkgs.source = inputs.nixpkgs;
     vimAlias = true;
     defaultEditor = true;
 
