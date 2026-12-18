@@ -10,5 +10,6 @@ in
     scripts.claude-status-hook
     scripts.tmux-agent-status
     scripts.tmux-entry
+    scripts.tmux-jump-waiting
   ];
 }

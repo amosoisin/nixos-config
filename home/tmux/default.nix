@@ -137,6 +137,10 @@ in
       # ===== セッション一覧（choose-tree）に Claude Code の状態を表示 =====
       bind s choose-tree -Zs -F '${chooseTreeFormat}'
 
+      # ===== 承認待ちの Claude Code ペインへ移動（attention。連打で古い順に巡回） =====
+      # prefix + a は synchronize-panes on で使用中のため A
+      bind A run-shell "${claudeStatus.tmux-jump-waiting}/bin/tmux-jump-waiting '#{client_name}' '#{pane_id}'"
+
       # ===== ペインの枠線・タイトル帯 =====
       # 色は catppuccin のプラグイン設定（@catppuccin_pane_*）側で指定している。
       # 各ペインの上に帯を出す（その分ペインは 1 行狭くなる）

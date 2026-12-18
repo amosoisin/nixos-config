@@ -69,7 +69,7 @@ proxy のホスト名やネットワークドライブの構成などは、リ�
 | `home/zsh` | zsh 本体、プラグイン、`*.zsh`（下表） |
 | `home/tmux` | tmux（prefix は `C-b`）、catppuccin、resurrect/continuum、Claude Code 状態のステータス表示と choose-tree 表示 |
 | `home/sesh` | tmux セッションマネージャ sesh（`prefix + T`、エイリアス `s`） |
-| `home/claude-status` | Claude Code 状態表示・起動ランチャーのスクリプト（`claude-status-hook` / `tmux-agent-status` / `tmux-entry`）と hooks 設定の雛形 |
+| `home/claude-status` | Claude Code 状態表示・起動ランチャーのスクリプト（`claude-status-hook` / `tmux-agent-status` / `tmux-entry` / `tmux-jump-waiting`）と hooks 設定の雛形 |
 | `home/yazi` | yazi（公式プラグインは nixpkgs の `yaziPlugins`、yamb は input） |
 | `home/nixvim` | Neovim（LSP、補完、telescope、treesitter など） |
 | `home/starship` | プロンプト（catppuccin macchiato） |
@@ -190,6 +190,9 @@ proxy を知らないままダウンロードしようとするため。`sudo -E
 - **状態を見る**：
   - ステータスバー右：セッションごとに `●承認待ち`（黄）／`●エラー`（赤）／`●完了`／`●作業中`（緑）。Claude が動いていなければ `-`
   - `prefix + s`（choose-tree）：セッション・Window・pane の各行に状態ラベルが付く。どの pane が承認待ちかを探すのに使う
+- **承認待ちへ飛ぶ**：`prefix + A`（attention）。全セッションから「承認待ち」の pane を探し、いちばん長く待っているものへ移動する
+  （別セッションでも切り替わる）。連打すると承認待ちを古い順に巡回する。無ければ「承認待ちはありません」と表示。
+  `prefix + a` は synchronize-panes のオンで使用済みのため大文字
 - **セッションの保存・復元**：continuum が 15 分ごとに自動保存する。自動復元はしないので、必要なら `prefix + Ctrl-r` で手動復元
   （claude は `claude --continue` で再開される）
 - **その他のキー**：`prefix + P` でカレントディレクトリの zsh ポップアップ、`prefix + L` で lazygit ポップアップ、
